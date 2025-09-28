@@ -1,0 +1,315 @@
+{% extends "base.html" %}
+
+{% block title %}SkillSwap - Админ панель{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
+    <h1 class="text-3xl font-bold text-gray-900 mb-8">Административная панель</h1>
+
+    <!-- Статистика -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6 mb-8">
+        <div class="bg-white rounded-lg shadow p-6">
+            <div class="text-2xl font-bold text-primary">{{ stats.total_users }}</div>
+            <div class="text-gray-600">Пользователей</div>
+        </div>
+        <div class="bg-white rounded-lg shadow p-6">
+            <div class="text-2xl font-bold text-secondary">{{ stats.active_chats }}</div>
+            <div class="text-gray-600">Активных чатов</div>
+        </div>
+        <div class="bg-white rounded-lg shadow p-6">
+            <div class="text-2xl font-bold text-purple-500">{{ stats.total_messages }}</div>
+            <div class="text-gray-600">Сообщений</div>
+        </div>
+        <div class="bg-white rounded-lg shadow p-6">
+            <div class="text-2xl font-bold text-red-500">{{ stats.blocked_users }}</div>
+            <div class="text-gray-600">Заблокировано</div>
+        </div>
+        <div class="bg-white rounded-lg shadow p-6">
+            <div class="text-2xl font-bold text-yellow-500">{{ stats.reported_messages }}</div>
+            <div class="text-gray-600">Жалоб</div>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <!-- Пользователи -->
+        <div class="bg-white rounded-lg shadow">
+            <div class="px-6 py-4 border-b border-gray-200">
+                <h2 class="text-lg font-medium text-gray-900">Управление пользователями</h2>
+            </div>
+            <div class="p-6 max-h-96 overflow-y-auto">
+                {% for email, user in users.items() %}
+                <div class="flex items-center justify-between py-3 border-b border-gray-200 last:border-b-0">
+                    <div class="flex items-center">
+                        <img class="h-10 w-10 rounded-full" src="{{ user.avatar }}" alt="{{ user.username }}">
+                        <div class="ml-4">
+                            <div class="text-sm font-medium text-gray-900">{{ user.username }}</div>
+                            <div class="text-sm text-gray-500">{{ user.email }}</div>
+                            <div class="text-xs text-gray-400">{{ user.ip_address }}</div>
+                        </div>
+                    </div>
+                    <div class="flex space-x-2">
+                        {% if user.is_blocked %}
+                        <button onclick="unblockUser('{{ user.email }}')" class="bg-green-500 hover:bg-green-600 text-white px-3 py-1 rounded text-sm">
+                            Разблокировать
+                        </button>
+                        {% else %}
+                        <button onclick="blockUser('{{ user.email }}')" class="bg-red-500 hover:bg-red-600 text-white px-3 py-1 rounded text-sm">
+                            Блокировать
+                        </button>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Заблокированные пользователи -->
+        <div class="bg-white rounded-lg shadow">
+            <div class="px-6 py-4 border-b border-gray-200">
+                <h2 class="text-lg font-medium text-gray-900">Заблокированные пользователи</h2>
+            </div>
+            <div class="p-6 max-h-96 overflow-y-auto">
+                {% for email, block in blocked_emails.items() %}
+                <div class="py-3 border-b border-gray-200 last:border-b-0">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <div class="text-sm font-medium text-gray-900">{{ email }}</div>
+                            <div class="text-sm text-gray-500">Причина: {{ block.reason }}</div>
+                            <div class="text-xs text-gray-400">Заблокирован: {{ block.blocked_at[:16] }}</div>
+                        </div>
+                        <button onclick="unblockUser('{{ email }}')" class="bg-green-500 hover:bg-green-600 text-white px-3 py-1 rounded text-sm">
+                            Разблокировать
+                        </button>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Все сообщения -->
+        <div class="bg-white rounded-lg shadow lg:col-span-2">
+            <div class="px-6 py-4 border-b border-gray-200">
+                <h2 class="text-lg font-medium text-gray-900">Все сообщения</h2>
+            </div>
+            <div class="p-6 max-h-96 overflow-y-auto">
+                <div id="allMessages">
+                    <div class="text-center py-4 text-gray-500">Загрузка сообщений...</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Блокировка по IP -->
+        <div class="bg-white rounded-lg shadow">
+            <div class="px-6 py-4 border-b border-gray-200">
+                <h2 class="text-lg font-medium text-gray-900">Блокировка по IP</h2>
+            </div>
+            <div class="p-6">
+                <form id="blockIpForm" class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">IP адрес</label>
+                        <input type="text" id="ip_address" required class="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">Причина</label>
+                        <input type="text" id="ip_reason" class="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2">
+                    </div>
+                    <button type="submit" class="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-md">
+                        Заблокировать IP
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Заблокированные IP -->
+        <div class="bg-white rounded-lg shadow">
+            <div class="px-6 py-4 border-b border-gray-200">
+                <h2 class="text-lg font-medium text-gray-900">Заблокированные IP</h2>
+            </div>
+            <div class="p-6 max-h-96 overflow-y-auto">
+                {% for ip, block in blocked_ips.items() %}
+                <div class="py-3 border-b border-gray-200 last:border-b-0">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <div class="text-sm font-medium text-gray-900">{{ ip }}</div>
+                            <div class="text-sm text-gray-500">Причина: {{ block.reason }}</div>
+                        </div>
+                        <button onclick="unblockIp('{{ ip }}')" class="bg-green-500 hover:bg-green-600 text-white px-3 py-1 rounded text-sm">
+                            Разблокировать
+                        </button>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Загрузка всех сообщений
+    async function loadAllMessages() {
+        try {
+            const response = await fetch('/api/admin/get_all_messages');
+            const result = await response.json();
+
+            if (result.success) {
+                displayMessages(result.messages);
+            }
+        } catch (error) {
+            console.error('Ошибка загрузки сообщений:', error);
+        }
+    }
+
+    function displayMessages(messages) {
+        const container = document.getElementById('allMessages');
+
+        if (messages.length === 0) {
+            container.innerHTML = '<div class="text-center py-4 text-gray-500">Нет сообщений</div>';
+            return;
+        }
+
+        container.innerHTML = messages.map(message => `
+            <div class="py-3 border-b border-gray-200 last:border-b-0">
+                <div class="flex justify-between items-start">
+                    <div class="flex-1">
+                        <div class="text-sm">
+                            <span class="font-medium">${message.sender_email}</span>
+                            <span class="text-gray-500"> → </span>
+                            <span class="font-medium">${message.receiver_email}</span>
+                        </div>
+                        <div class="text-gray-700 mt-1">${message.text}</div>
+                        <div class="text-xs text-gray-400 mt-1">${message.timestamp}</div>
+                    </div>
+                    <button onclick="deleteMessage('${message.id}', '${message.chat_id}')" class="ml-4 bg-red-500 hover:bg-red-600 text-white px-3 py-1 rounded text-sm">
+                        Удалить
+                    </button>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    // Блокировка пользователя
+    async function blockUser(email) {
+        const reason = prompt('Причина блокировки:');
+        if (reason === null) return;
+
+        try {
+            const response = await fetch('/api/admin/block_user', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({email, reason})
+            });
+
+            const result = await response.json();
+            alert(result.message);
+            if (result.success) {
+                location.reload();
+            }
+        } catch (error) {
+            console.error('Ошибка:', error);
+            alert('Произошла ошибка');
+        }
+    }
+
+    // Разблокировка пользователя
+    async function unblockUser(email) {
+        try {
+            const response = await fetch('/api/admin/unblock_user', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({email})
+            });
+
+            const result = await response.json();
+            alert(result.message);
+            if (result.success) {
+                location.reload();
+            }
+        } catch (error) {
+            console.error('Ошибка:', error);
+            alert('Произошла ошибка');
+        }
+    }
+
+    // Блокировка IP
+    document.getElementById('blockIpForm').addEventListener('submit', async function(e) {
+        e.preventDefault();
+
+        const ip = document.getElementById('ip_address').value;
+        const reason = document.getElementById('ip_reason').value;
+
+        try {
+            const response = await fetch('/api/admin/block_ip', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ip, reason})
+            });
+
+            const result = await response.json();
+            alert(result.message);
+            if (result.success) {
+                location.reload();
+            }
+        } catch (error) {
+            console.error('Ошибка:', error);
+            alert('Произошла ошибка');
+        }
+    });
+
+    // Разблокировка IP
+    async function unblockIp(ip) {
+        try {
+            const response = await fetch('/api/admin/unblock_ip', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ip})
+            });
+
+            const result = await response.json();
+            alert(result.message);
+            if (result.success) {
+                location.reload();
+            }
+        } catch (error) {
+            console.error('Ошибка:', error);
+            alert('Произошла ошибка');
+        }
+    }
+
+    // Удаление сообщения
+    async function deleteMessage(messageId, chatId) {
+        if (!confirm('Удалить это сообщение?')) return;
+
+        try {
+            const response = await fetch('/api/admin/delete_message', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({message_id: messageId, chat_id: chatId})
+            });
+
+            const result = await response.json();
+            alert(result.message);
+            if (result.success) {
+                loadAllMessages();
+            }
+        } catch (error) {
+            console.error('Ошибка:', error);
+            alert('Произошла ошибка');
+        }
+    }
+
+    // Загружаем сообщения при загрузке страницы
+    loadAllMessages();
+</script>
+{% endblock %}

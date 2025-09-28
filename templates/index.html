@@ -1,0 +1,255 @@
+{% extends "base.html" %}
+
+{% block content %}
+<!-- Hero Section -->
+<div class="relative bg-gradient-to-br from-white to-blue-50 overflow-hidden">
+    <div class="max-w-7xl mx-auto">
+        <div class="relative z-10 pb-8 sm:pb-16 md:pb-20 lg:max-w-2xl lg:w-full lg:pb-28 xl:pb-32">
+            <main class="mt-10 mx-auto max-w-7xl px-4 sm:mt-12 sm:px-6 md:mt-16 lg:mt-20 lg:px-8 xl:mt-28">
+                <div class="sm:text-center lg:text-left">
+                    <h1 class="text-4xl tracking-tight font-extrabold text-gray-900 sm:text-5xl md:text-6xl">
+                        <span class="block xl:inline">Обменивайся</span>
+                        <span class="block text-primary xl:inline">знаниями</span>
+                    </h1>
+                    <p class="mt-3 text-base text-gray-600 sm:mt-5 sm:text-lg sm:max-w-xl sm:mx-auto md:mt-5 md:text-xl lg:mx-0">
+                        Найди партнера для взаимного обучения. Делись своими навыками и получай новые - без денег, с удовольствием!
+                    </p>
+                    <div class="mt-5 sm:mt-8 sm:flex sm:justify-center lg:justify-start">
+                        <div class="rounded-md shadow">
+                            <a href="{% if session.user_email %}{{ url_for('matches') }}{% else %}{{ url_for('login') }}{% endif %}" class="w-full flex items-center justify-center px-8 py-3 border border-transparent text-base font-medium rounded-lg text-white bg-primary hover:bg-primary-600 md:py-4 md:text-lg md:px-10 transition-all duration-300 transform hover:-translate-y-1">
+                                Начать сейчас
+                            </a>
+                        </div>
+                        <div class="mt-3 sm:mt-0 sm:ml-3">
+                            <a href="#how-it-works" class="w-full flex items-center justify-center px-8 py-3 border border-transparent text-base font-medium rounded-lg text-primary bg-white hover:bg-gray-50 md:py-4 md:text-lg md:px-10 transition-all duration-300">
+                                <i data-feather="play" class="mr-2"></i> Как это работает
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+    <div class="lg:absolute lg:inset-y-0 lg:right-0 lg:w-1/2">
+        <img class="h-56 w-full object-cover sm:h-72 md:h-96 lg:w-full lg:h-full" src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?ixlib=rb-4.0.3&auto=format&fit=crop&w=1471&q=80" alt="People learning together">
+    </div>
+</div>
+
+<!-- Featured Skills -->
+<div class="py-16 bg-light">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="lg:text-center">
+            <h2 class="text-base text-primary font-semibold tracking-wide uppercase">Популярные навыки</h2>
+            <p class="mt-2 text-3xl leading-8 font-extrabold tracking-tight text-gray-900 sm:text-4xl">
+                Чему вы можете научиться сегодня
+            </p>
+            <p class="mt-4 max-w-2xl text-xl text-gray-600 lg:mx-auto">
+                Тысячи пользователей готовы поделиться своими знаниями и научиться чему-то новому у вас
+            </p>
+        </div>
+
+        <div class="mt-10">
+            <div class="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
+                {% for skill in skills %}
+                <div class="skill-card bg-white overflow-hidden shadow-lg rounded-xl transition-all duration-300 ease-in-out hover:shadow-xl">
+                    <div class="px-6 py-7">
+                        <div class="flex items-center">
+                            <div class="flex-shrink-0 bg-{{ skill.color }}-100 rounded-xl p-3">
+                                <i data-feather="{{ skill.icon }}" class="text-{{ skill.color }}-500 h-6 w-6"></i>
+                            </div>
+                            <div class="ml-5 w-0 flex-1">
+                                <h3 class="text-lg font-medium text-gray-900">{{ skill.name }}</h3>
+                                <p class="mt-1 text-sm text-gray-500">{{ skill.description }}</p>
+                            </div>
+                        </div>
+                        <div class="mt-6 flex items-center justify-between">
+                            <div class="flex -space-x-2 overflow-hidden">
+                                <img class="inline-block h-8 w-8 rounded-full ring-2 ring-white" src="https://i.pravatar.cc/150?img={{ loop.index * 3 + 1 }}" alt="">
+                                <img class="inline-block h-8 w-8 rounded-full ring-2 ring-white" src="https://i.pravatar.cc/150?img={{ loop.index * 3 + 2 }}" alt="">
+                                <img class="inline-block h-8 w-8 rounded-full ring-2 ring-white" src="https://i.pravatar.cc/150?img={{ loop.index * 3 + 3 }}" alt="">
+                            </div>
+                            <span class="text-sm text-gray-500">+{{ skill.mentors_count }} наставников</span>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="mt-12 text-center">
+            <a href="{% if session.user_email %}{{ url_for('matches') }}{% else %}{{ url_for('login') }}{% endif %}" class="inline-flex items-center px-6 py-3 border border-transparent text-base font-medium rounded-lg shadow-sm text-white bg-primary hover:bg-primary-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary transition-all duration-300 transform hover:-translate-y-1">
+                Показать все навыки
+                <i data-feather="arrow-right" class="ml-2"></i>
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- How It Works -->
+<div id="how-it-works" class="py-16 bg-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="lg:text-center">
+            <h2 class="text-base text-primary font-semibold tracking-wide uppercase">Как это работает</h2>
+            <p class="mt-2 text-3xl leading-8 font-extrabold tracking-tight text-gray-900 sm:text-4xl">
+                Просто, как 1-2-3
+            </p>
+        </div>
+
+        <div class="mt-16">
+            <div class="space-y-16 md:space-y-0 md:grid md:grid-cols-3 md:gap-x-8 md:gap-y-16">
+                <div class="relative text-center">
+                    <div class="mx-auto flex items-center justify-center h-20 w-20 rounded-full bg-primary text-white text-2xl font-bold shadow-lg transform hover:scale-110 transition-transform duration-300">
+                        1
+                    </div>
+                    <div class="mt-8">
+                        <h3 class="text-xl leading-6 font-bold text-gray-900">Создайте профиль</h3>
+                        <p class="mt-4 text-base text-gray-600">
+                            Укажите навыки, которыми можете поделиться, и что хотели бы изучить сами.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="relative text-center">
+                    <div class="mx-auto flex items-center justify-center h-20 w-20 rounded-full bg-secondary text-white text-2xl font-bold shadow-lg transform hover:scale-110 transition-transform duration-300">
+                        2
+                    </div>
+                    <div class="mt-8">
+                        <h3 class="text-xl leading-6 font-bold text-gray-900">Найдите партнера</h3>
+                        <p class="mt-4 text-base text-gray-600">
+                            Наша система подберет вам идеального напарника для обмена знаниями.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="relative text-center">
+                    <div class="mx-auto flex items-center justify-center h-20 w-20 rounded-full bg-purple-500 text-white text-2xl font-bold shadow-lg transform hover:scale-110 transition-transform duration-300">
+                        3
+                    </div>
+                    <div class="mt-8">
+                        <h3 class="text-xl leading-6 font-bold text-gray-900">Начните учиться</h3>
+                        <p class="mt-4 text-base text-gray-600">
+                            Договоритесь о времени и формате занятий. Учите и учитесь с удовольствием!
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Testimonials -->
+<div class="bg-gradient-to-r from-primary to-purple-600 py-16">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="lg:text-center">
+            <h2 class="text-base text-primary-200 font-semibold tracking-wide uppercase">Отзывы</h2>
+            <p class="mt-2 text-3xl leading-8 font-extrabold tracking-tight text-white sm:text-4xl">
+                Что говорят наши пользователи
+            </p>
+        </div>
+
+        <div class="mt-16 grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
+            <div class="bg-white rounded-xl shadow-lg p-6 transform hover:-translate-y-2 transition-transform duration-300">
+                <div class="flex items-center">
+                    <img class="h-12 w-12 rounded-full" src="https://i.pravatar.cc/150?img=10" alt="User">
+                    <div class="ml-4">
+                        <h4 class="text-lg font-bold text-gray-900">Анна К.</h4>
+                        <p class="text-gray-500">Дизайнер</p>
+                    </div>
+                </div>
+                <div class="mt-4">
+                    <p class="text-gray-600">
+                        "Благодаря SkillSwap я научилась программировать на Python, а взамен преподавала уроки графического дизайна. Отличная платформа!"
+                    </p>
+                </div>
+                <div class="mt-4 flex">
+                    <i data-feather="star" class="text-yellow-400"></i>
+                    <i data-feather="star" class="text-yellow-400"></i>
+                    <i data-feather="star" class="text-yellow-400"></i>
+                    <i data-feather="star" class="text-yellow-400"></i>
+                    <i data-feather="star" class="text-yellow-400"></i>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-xl shadow-lg p-6 transform hover:-translate-y-2 transition-transform duration-300">
+                <div class="flex items-center">
+                    <img class="h-12 w-12 rounded-full" src="https://i.pravatar.cc/150?img=11" alt="User">
+                    <div class="ml-4">
+                        <h4 class="text-lg font-bold text-gray-900">Максим П.</h4>
+                        <p class="text-gray-500">Разработчик</p>
+                    </div>
+                </div>
+                <div class="mt-4">
+                    <p class="text-gray-600">
+                        "Нашел здесь отличного партнера для изучения английского. Взамен помог ему с основами программирования. Всем рекомендую!"
+                    </p>
+                </div>
+                <div class="mt-4 flex">
+                    <i data-feather="star" class="text-yellow-400"></i>
+                    <i data-feather="star" class="text-yellow-400"></i>
+                    <i data-feather="star" class="text-yellow-400"></i>
+                    <i data-feather="star" class="text-yellow-400"></i>
+                    <i data-feather="star" class="text-yellow-400"></i>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-xl shadow-lg p-6 transform hover:-translate-y-2 transition-transform duration-300">
+                <div class="flex items-center">
+                    <img class="h-12 w-12 rounded-full" src="https://i.pravatar.cc/150?img=12" alt="User">
+                    <div class="ml-4">
+                        <h4 class="text-lg font-bold text-gray-900">Елена С.</h4>
+                        <p class="text-gray-500">Маркетолог</p>
+                    </div>
+                </div>
+                <div class="mt-4">
+                    <p class="text-gray-600">
+                        "Обменяла знания по маркетингу на уроки фотографии. Отличный способ бесплатно получить новые навыки и познакомиться с интересными людьми."
+                    </p>
+                </div>
+                <div class="mt-4 flex">
+                    <i data-feather="star" class="text-yellow-400"></i>
+                    <i data-feather="star" class="text-yellow-400"></i>
+                    <i data-feather="star" class="text-yellow-400"></i>
+                    <i data-feather="star" class="text-yellow-400"></i>
+                    <i data-feather="star" class="text-yellow-400"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- CTA Section -->
+<div class="bg-dark py-16">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+        <h2 class="text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
+            Готовы начать обмен знаниями?
+        </h2>
+        <p class="mt-4 max-w-2xl mx-auto text-xl text-gray-300">
+            Присоединяйтесь к тысячам пользователей, которые уже нашли партнеров для взаимного обучения.
+        </p>
+        <div class="mt-8 flex justify-center">
+            <a href="{% if session.user_email %}{{ url_for('matches') }}{% else %}{{ url_for('login') }}{% endif %}" class="inline-flex items-center px-6 py-3 border border-transparent text-base font-medium rounded-lg shadow-sm text-dark bg-white hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-white transition-all duration-300 transform hover:-translate-y-1">
+                {% if session.user_email %}Найти партнера{% else %}Присоединиться сейчас{% endif %}
+                <i data-feather="arrow-right" class="ml-2"></i>
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Инициализация Vanta.js
+    VANTA.GLOBE({
+        el: "#vanta-bg",
+        mouseControls: true,
+        touchControls: true,
+        gyroControls: false,
+        minHeight: 200.00,
+        minWidth: 200.00,
+        scale: 1.00,
+        scaleMobile: 1.00,
+        color: 0x6366f1,
+        backgroundColor: 0xf1f5f9
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,185 @@
+{% extends "base.html" %}
+
+{% block title %}SkillSwap - Найти партнера{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto py-8 px-4 sm:px-6 lg:px-8">
+    <div class="text-center mb-12">
+        <h1 class="text-3xl font-bold text-gray-900">Найдите идеального партнера для обмена знаниями</h1>
+        <p class="mt-4 text-lg text-gray-600 max-w-3xl mx-auto">
+            Система подберет вам пользователей, чьи интересы совпадают с вашими. Вы можете учить тому, что знаете, и учиться тому, что хотите освоить.
+        </p>
+    </div>
+
+    {% if matches %}
+    <div class="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
+        {% for match in matches %}
+        <div class="bg-white rounded-xl shadow-lg overflow-hidden transform hover:-translate-y-2 transition-all duration-300">
+            <div class="bg-gradient-to-r from-{{ 'primary' if match.match_score > 2 else 'secondary' }}-500 to-{{ 'purple' if match.match_score > 2 else 'green' }}-600 p-4 text-white">
+                <div class="flex justify-between items-center">
+                    <div class="flex items-center">
+                        <img class="h-12 w-12 rounded-full border-2 border-white/50" src="{{ match.user.avatar }}" alt="{{ match.user.username }}">
+                        <div class="ml-3">
+                            <h3 class="font-bold text-lg">{{ match.user.username }}</h3>
+                            <div class="flex items-center text-sm opacity-90">
+                                <i data-feather="star" class="h-4 w-4 mr-1"></i>
+                                Совпадение: {{ match.match_score * 20 }}%
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="p-6">
+                <p class="text-gray-600 mb-4">{{ match.user.bio if match.user.bio else 'Пользователь еще не добавил информацию о себе' }}</p>
+
+                {% if match.common_skills_offer %}
+                <div class="mb-4">
+                    <h4 class="font-medium text-gray-900 mb-2 flex items-center">
+                        <i data-feather="share-2" class="h-4 w-4 mr-2 text-primary"></i>
+                        Может научить вас:
+                    </h4>
+                    <div class="flex flex-wrap gap-1">
+                        {% for skill in match.common_skills_offer %}
+                        <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-primary/10 text-primary">
+                            {{ skill }}
+                        </span>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+
+                {% if match.common_skills_learn %}
+                <div class="mb-4">
+                    <h4 class="font-medium text-gray-900 mb-2 flex items-center">
+                        <i data-feather="book-open" class="h-4 w-4 mr-2 text-secondary"></i>
+                        Хочет научиться у вас:
+                    </h4>
+                    <div class="flex flex-wrap gap-1">
+                        {% for skill in match.common_skills_learn %}
+                        <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-secondary/10 text-secondary">
+                            {{ skill }}
+                        </span>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+
+                <div class="mt-6 flex space-x-3">
+                    <button onclick="startChat('{{ match.user.email }}')" class="flex-1 bg-primary hover:bg-primary-600 text-white py-2 px-4 rounded-lg font-medium transition-colors flex items-center justify-center">
+                        <i data-feather="message-circle" class="h-4 w-4 mr-2"></i>
+                        Написать
+                    </button>
+                    <button class="bg-gray-200 hover:bg-gray-300 text-gray-800 py-2 px-4 rounded-lg font-medium transition-colors">
+                        <i data-feather="heart" class="h-4 w-4"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <div class="mt-12 text-center">
+        <p class="text-gray-600">Показано {{ matches|length }} совпадений из {{ matches|length * 3 }} возможных</p>
+        <button class="mt-4 bg-white hover:bg-gray-100 text-primary border border-primary py-2 px-6 rounded-lg font-medium transition-colors">
+            Показать еще
+        </button>
+    </div>
+    {% else %}
+    <div class="text-center py-12">
+        <div class="max-w-md mx-auto">
+            <i data-feather="users" class="h-16 w-16 text-gray-400 mx-auto"></i>
+            <h3 class="mt-4 text-xl font-medium text-gray-900">Совпадений не найдено</h3>
+            <p class="mt-2 text-gray-600">
+                Попробуйте добавить больше навыков в ваш профиль, чтобы увеличить шансы найти идеального партнера.
+            </p>
+            <div class="mt-6">
+                <a href="{{ url_for('profile') }}" class="bg-primary hover:bg-primary-600 text-white py-2 px-6 rounded-lg font-medium transition-colors inline-flex items-center">
+                    <i data-feather="edit" class="h-4 w-4 mr-2"></i>
+                    Редактировать профиль
+                </a>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Как это работает на странице matches -->
+<div class="bg-gray-50 py-12 mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center">
+            <h2 class="text-2xl font-bold text-gray-900">Как начать обмен знаниями?</h2>
+        </div>
+        <div class="mt-8 grid grid-cols-1 gap-8 md:grid-cols-3">
+            <div class="text-center">
+                <div class="mx-auto h-12 w-12 rounded-full bg-primary/10 flex items-center justify-center">
+                    <i data-feather="user" class="h-6 w-6 text-primary"></i>
+                </div>
+                <h3 class="mt-4 text-lg font-medium text-gray-900">1. Найдите партнера</h3>
+                <p class="mt-2 text-gray-600">Найдите пользователя с подходящими навыками для обмена</p>
+            </div>
+            <div class="text-center">
+                <div class="mx-auto h-12 w-12 rounded-full bg-secondary/10 flex items-center justify-center">
+                    <i data-feather="message-circle" class="h-6 w-6 text-secondary"></i>
+                </div>
+                <h3 class="mt-4 text-lg font-medium text-gray-900">2. Свяжитесь с ним</h3>
+                <p class="mt-2 text-gray-600">Напишите сообщение и договоритесь о формате обучения</p>
+            </div>
+            <div class="text-center">
+                <div class="mx-auto h-12 w-12 rounded-full bg-purple-500/10 flex items-center justify-center">
+                    <i data-feather="book-open" class="h-6 w-6 text-purple-500"></i>
+                </div>
+                <h3 class="mt-4 text-lg font-medium text-gray-900">3. Начните учиться</h3>
+                <p class="mt-2 text-gray-600">Проводите регулярные сессии и обменивайтесь знаниями</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Инициализация Vanta.js для фона
+        VANTA.GLOBE({
+            el: "#vanta-bg",
+            mouseControls: true,
+            touchControls: true,
+            gyroControls: false,
+            minHeight: 200.00,
+            minWidth: 200.00,
+            scale: 1.00,
+            scaleMobile: 1.00,
+            color: 0x6366f1,
+            backgroundColor: 0xf1f5f9
+        });
+    });
+
+    // Функция для начала чата
+    async function startChat(userEmail) {
+        try {
+            const response = await fetch('/api/start_chat', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    other_user_email: userEmail
+                })
+            });
+
+            const result = await response.json();
+
+            if (result.success) {
+                // Перенаправляем в чат
+                window.location.href = `/chat/${result.chat_id}`;
+            } else {
+                alert('Ошибка создания чата: ' + result.message);
+            }
+        } catch (error) {
+            console.error('Ошибка:', error);
+            alert('Произошла ошибка при создании чата');
+        }
+    }
+</script>
+{% endblock %}

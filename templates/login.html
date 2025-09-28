@@ -1,0 +1,389 @@
+{% extends "base.html" %}
+
+{% block title %}SkillSwap - Вход/Регистрация{% endblock %}
+
+{% block content %}
+<div class="min-h-screen flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-md w-full space-y-8">
+        <div>
+            <div class="mx-auto h-12 w-12 flex items-center justify-center rounded-full bg-primary">
+                <i data-feather="book-open" class="text-white h-6 w-6"></i>
+            </div>
+            <h2 class="mt-6 text-center text-3xl font-extrabold text-gray-900">
+                Добро пожаловать в SkillSwap
+            </h2>
+            <p class="mt-2 text-center text-sm text-gray-600">
+                Выберите способ входа или регистрации
+            </p>
+        </div>
+
+        <!-- Flash сообщения -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="rounded-md bg-{{ 'red' if category == 'error' else 'green' }}-50 p-4">
+                        <div class="flex">
+                            <div class="flex-shrink-0">
+                                <i data-feather="{{ 'x-circle' if category == 'error' else 'check-circle' }}" class="h-5 w-5 text-{{ 'red' if category == 'error' else 'green' }}-400"></i>
+                            </div>
+                            <div class="ml-3">
+                                <p class="text-sm font-medium text-{{ 'red' if category == 'error' else 'green' }}-800">{{ message }}</p>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <div class="mt-8 space-y-6">
+            <div id="loginFormContainer">
+                <div class="rounded-md shadow-sm -space-y-px">
+                    <div>
+                        <input id="email" name="email" type="email" autocomplete="email" required class="appearance-none rounded-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-t-md focus:outline-none focus:ring-primary focus:border-primary focus:z-10 sm:text-sm" placeholder="Email адрес">
+                    </div>
+                    <div>
+                        <input id="password" name="password" type="password" autocomplete="current-password" required class="appearance-none rounded-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-b-md focus:outline-none focus:ring-primary focus:border-primary focus:z-10 sm:text-sm" placeholder="Пароль">
+                    </div>
+                </div>
+
+                <!-- Капча для входа -->
+                <div class="mt-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Капча</label>
+                    <div class="flex space-x-4 items-center">
+                        <div class="flex-1">
+                            <input type="text" id="login_captcha" name="captcha" required
+                                   class="w-full p-2 border rounded focus:outline-none focus:ring-primary focus:border-primary"
+                                   placeholder="Введите код с картинки">
+                            <input type="hidden" id="login_captcha_id" value="{{ captcha_id }}">
+                        </div>
+                        <div class="bg-gray-200 p-2 rounded border">
+                            <span id="login_captcha_display" class="font-mono text-lg font-bold tracking-wider">
+                                {% if captcha_id in captcha_db %}{{ captcha_db[captcha_id] }}{% endif %}
+                            </span>
+                        </div>
+                        <button type="button" id="refresh_login_captcha" class="p-2 text-gray-600 hover:text-gray-800 rounded-full hover:bg-gray-100">
+                            <i data-feather="refresh-cw" class="h-5 w-5"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-between mt-4">
+                    <div class="flex items-center">
+                        <input id="remember-me" name="remember-me" type="checkbox" class="h-4 w-4 text-primary focus:ring-primary border-gray-300 rounded">
+                        <label for="remember-me" class="ml-2 block text-sm text-gray-900">
+                            Запомнить меня
+                        </label>
+                    </div>
+
+                    <div class="text-sm">
+                        <a href="#" class="font-medium text-primary hover:text-primary-500">
+                            Забыли пароль?
+                        </a>
+                    </div>
+                </div>
+
+                <div class="mt-6">
+                    <button type="submit" id="loginBtn" class="group relative w-full flex justify-center py-2 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-primary hover:bg-primary-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary transition-all duration-300">
+                        Войти
+                    </button>
+                </div>
+            </div>
+
+            <div id="registerFormContainer" class="hidden">
+                <div class="rounded-md shadow-sm -space-y-px">
+                    <div>
+                        <input id="reg-username" name="username" type="text" autocomplete="name" required class="appearance-none rounded-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-t-md focus:outline-none focus:ring-primary focus:border-primary focus:z-10 sm:text-sm" placeholder="Имя пользователя">
+                    </div>
+                    <div>
+                        <input id="reg-email" name="email" type="email" autocomplete="email" required class="appearance-none rounded-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 focus:outline-none focus:ring-primary focus:border-primary focus:z-10 sm:text-sm" placeholder="Email адрес">
+                    </div>
+                    <div>
+                        <input id="reg-password" name="password" type="password" autocomplete="new-password" required class="appearance-none rounded-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-b-md focus:outline-none focus:ring-primary focus:border-primary focus:z-10 sm:text-sm" placeholder="Пароль">
+                    </div>
+                </div>
+
+                <!-- Капча для регистрации -->
+                <div class="mt-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Капча</label>
+                    <div class="flex space-x-4 items-center">
+                        <div class="flex-1">
+                            <input type="text" id="reg_captcha" name="captcha" required
+                                   class="w-full p-2 border rounded focus:outline-none focus:ring-primary focus:border-primary"
+                                   placeholder="Введите код с картинки">
+                            <input type="hidden" id="reg_captcha_id" value="{{ captcha_id }}">
+                        </div>
+
+                        <div class="bg-gray-200 p-2 rounded border">
+                            <span id="reg_captcha_display" class="font-mono text-lg font-bold tracking-wider">
+                                {% if captcha_id in captcha_db %}{{ captcha_db[captcha_id] }}{% endif %}
+                            </span>
+                        </div>
+
+                        <button type="button" id="refresh_reg_captcha" class="p-2 text-gray-600 hover:text-gray-800 rounded-full hover:bg-gray-100">
+                            <i data-feather="refresh-cw" class="h-5 w-5"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="mt-6">
+                    <button type="submit" id="registerBtn" class="group relative w-full flex justify-center py-2 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-secondary hover:bg-secondary-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-secondary transition-all duration-300">
+                        Зарегистрироваться
+                    </button>
+                </div>
+            </div>
+
+            <div class="mt-6">
+                <div class="relative">
+                    <div class="absolute inset-0 flex items-center">
+                        <div class="w-full border-t border-gray-300"></div>
+                    </div>
+                    <div class="relative flex justify-center text-sm">
+                        <span class="px-2 bg-white text-gray-500">
+                            Или
+                        </span>
+                    </div>
+                </div>
+
+                <div class="mt-6 grid grid-cols-2 gap-3">
+                    <button id="toggleLogin" class="w-full inline-flex justify-center py-2 px-4 border border-gray-300 rounded-md shadow-sm bg-white text-sm font-medium text-gray-500 hover:bg-gray-50 transition-all duration-300">
+                        Вход
+                    </button>
+                    <button id="toggleRegister" class="w-full inline-flex justify-center py-2 px-4 border border-gray-300 rounded-md shadow-sm bg-white text-sm font-medium text-gray-500 hover:bg-gray-50 transition-all duration-300">
+                        Регистрация
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Функция обновления капчи
+    async function refreshCaptcha(type) {
+        try {
+            const response = await fetch('/api/captcha');
+            const result = await response.json();
+
+            if (result.success) {
+                if (type === 'login') {
+                    document.getElementById('login_captcha_id').value = result.captcha_id;
+                    // Получаем текст капчи
+                    const captchaResponse = await fetch(`/captcha/${result.captcha_id}`);
+                    const captchaData = await captchaResponse.json();
+                    document.getElementById('login_captcha_display').textContent = captchaData.text;
+                    document.getElementById('login_captcha').value = '';
+                } else {
+                    document.getElementById('reg_captcha_id').value = result.captcha_id;
+                    // Получаем текст капчи
+                    const captchaResponse = await fetch(`/captcha/${result.captcha_id}`);
+                    const captchaData = await captchaResponse.json();
+                    document.getElementById('reg_captcha_display').textContent = captchaData.text;
+                    document.getElementById('reg_captcha').value = '';
+                }
+            }
+        } catch (error) {
+            console.error('Ошибка обновления капчи:', error);
+            alert('Ошибка обновления капчи');
+        }
+    }
+
+    // Функция загрузки капчи при открытии страницы
+    async function loadCaptcha() {
+        const loginCaptchaId = document.getElementById('login_captcha_id').value;
+        const regCaptchaId = document.getElementById('reg_captcha_id').value;
+
+        if (loginCaptchaId) {
+            try {
+                const response = await fetch(`/captcha/${loginCaptchaId}`);
+                const data = await response.json();
+                document.getElementById('login_captcha_display').textContent = data.text;
+            } catch (error) {
+                console.error('Ошибка загрузки капчи:', error);
+                document.getElementById('login_captcha_display').textContent = 'Ошибка';
+            }
+        }
+
+        if (regCaptchaId) {
+            try {
+                const response = await fetch(`/captcha/${regCaptchaId}`);
+                const data = await response.json();
+                document.getElementById('reg_captcha_display').textContent = data.text;
+            } catch (error) {
+                console.error('Ошибка загрузки капчи:', error);
+                document.getElementById('reg_captcha_display').textContent = 'Ошибка';
+            }
+        }
+    }
+
+    // Загружаем капчу при загрузке страницы
+    document.addEventListener('DOMContentLoaded', function() {
+        loadCaptcha();
+        // ... остальной код
+    });
+
+    // Функция загрузки капчи при открытии страницы
+    async function loadCaptcha() {
+        const loginCaptchaId = document.getElementById('login_captcha_id').value;
+        const regCaptchaId = document.getElementById('reg_captcha_id').value;
+
+        if (loginCaptchaId) {
+            try {
+                const response = await fetch(`/captcha/${loginCaptchaId}`);
+                const data = await response.json();
+                document.getElementById('login_captcha_display').textContent = data.text;
+            } catch (error) {
+                console.error('Ошибка загрузки капчи:', error);
+                document.getElementById('login_captcha_display').textContent = 'Ошибка';
+            }
+        }
+
+        if (regCaptchaId) {
+            try {
+                const response = await fetch(`/captcha/${regCaptchaId}`);
+                const data = await response.json();
+                document.getElementById('reg_captcha_display').textContent = data.text;
+            } catch (error) {
+                console.error('Ошибка загрузки капчи:', error);
+                document.getElementById('reg_captcha_display').textContent = 'Ошибка';
+            }
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        const loginFormContainer = document.getElementById('loginFormContainer');
+        const registerFormContainer = document.getElementById('registerFormContainer');
+        const toggleLogin = document.getElementById('toggleLogin');
+        const toggleRegister = document.getElementById('toggleRegister');
+        const loginBtn = document.getElementById('loginBtn');
+        const registerBtn = document.getElementById('registerBtn');
+
+        // Инициализация feather icons
+        feather.replace();
+
+        // Загружаем капчу при загрузке страницы
+        loadCaptcha();
+
+        // Переключение между формами входа и регистрации
+        toggleLogin.addEventListener('click', function() {
+            loginFormContainer.classList.remove('hidden');
+            registerFormContainer.classList.add('hidden');
+            toggleLogin.classList.add('bg-gray-100', 'text-gray-900');
+            toggleRegister.classList.remove('bg-gray-100', 'text-gray-900');
+        });
+
+        toggleRegister.addEventListener('click', function() {
+            loginFormContainer.classList.add('hidden');
+            registerFormContainer.classList.remove('hidden');
+            toggleRegister.classList.add('bg-gray-100', 'text-gray-900');
+            toggleLogin.classList.remove('bg-gray-100', 'text-gray-900');
+        });
+
+        // Обработчики для кнопок обновления капчи
+        document.getElementById('refresh_login_captcha').addEventListener('click', () => refreshCaptcha('login'));
+        document.getElementById('refresh_reg_captcha').addEventListener('click', () => refreshCaptcha('register'));
+
+        // Обработка входа
+        loginBtn.addEventListener('click', async function() {
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const captchaId = document.getElementById('login_captcha_id').value;
+            const captchaText = document.getElementById('login_captcha').value;
+
+            if (!email || !password || !captchaText) {
+                alert('Пожалуйста, заполните все поля');
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        email,
+                        password,
+                        captcha_id: captchaId,
+                        captcha_text: captchaText
+                    })
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    window.location.href = "{{ url_for('profile') }}";
+                } else {
+                    alert('Ошибка входа: ' + result.message);
+                    // Обновляем капчу после неудачной попытки
+                    refreshCaptcha('login');
+                }
+            } catch (error) {
+                console.error('Ошибка:', error);
+                alert('Произошла ошибка при входе');
+            }
+        });
+
+        // Обработка регистрации
+        registerBtn.addEventListener('click', async function() {
+            const username = document.getElementById('reg-username').value;
+            const email = document.getElementById('reg-email').value;
+            const password = document.getElementById('reg-password').value;
+            const captchaId = document.getElementById('reg_captcha_id').value;
+            const captchaText = document.getElementById('reg_captcha').value;
+
+            if (!username || !email || !password || !captchaText) {
+                alert('Пожалуйста, заполните все поля');
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/register', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        username,
+                        email,
+                        password,
+                        captcha_id: captchaId,
+                        captcha_text: captchaText
+                    })
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    alert('Регистрация успешна! Проверьте вашу почту для подтверждения email.');
+                    window.location.href = "{{ url_for('login') }}";
+                } else {
+                    alert('Ошибка регистрации: ' + result.message);
+                    // Обновляем капчу после неудачной попытки
+                    refreshCaptcha('register');
+                }
+            } catch (error) {
+                console.error('Ошибка:', error);
+                alert('Произошла ошибка при регистрации');
+            }
+        });
+
+        // Инициализация Vanta.js для фона
+        if (typeof VANTA !== 'undefined') {
+            VANTA.GLOBE({
+                el: "#vanta-bg",
+                mouseControls: true,
+                touchControls: true,
+                gyroControls: false,
+                minHeight: 200.00,
+                minWidth: 200.00,
+                scale: 1.00,
+                scaleMobile: 1.00,
+                color: 0x6366f1,
+                backgroundColor: 0xf1f5f9
+            });
+        }
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+
+{% block title %}SkillSwap - Сообщения{% endblock %}
+
+{% block content %}
+<div class="max-w-6xl mx-auto py-8 px-4 sm:px-6 lg:px-8">
+    <div class="bg-white rounded-xl shadow-lg overflow-hidden">
+        <div class="bg-gradient-to-r from-primary to-purple-600 p-6 text-white">
+            <h1 class="text-2xl font-bold">Мои сообщения</h1>
+            <p class="text-primary-100 mt-2">Общайтесь с партнерами по обучению</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-4 h-96">
+            <!-- Список чатов -->
+            <div class="lg:col-span-1 border-r border-gray-200 overflow-y-auto">
+                {% if chats %}
+                <div class="p-4 space-y-4">
+                    {% for chat in chats %}
+                    <a href="{{ url_for('chat', chat_id=chat.chat_id) }}"
+                       class="flex items-center p-3 rounded-lg hover:bg-gray-50 transition-colors {% if request.path == url_for('chat', chat_id=chat.chat_id) %}bg-gray-50{% endif %}">
+                        <img class="h-12 w-12 rounded-full" src="{{ chat.other_user.avatar }}" alt="{{ chat.other_user.username }}">
+                        <div class="ml-3 flex-1 min-w-0">
+                            <div class="flex justify-between items-center">
+                                <p class="text-sm font-medium text-gray-900 truncate">{{ chat.other_user.username }}</p>
+                                {% if chat.last_message %}
+                                <span class="text-xs text-gray-500">
+                                    {{ chat.last_message.timestamp[:16] }}
+                                </span>
+                                {% endif %}
+                            </div>
+                            {% if chat.last_message %}
+                            <p class="text-sm text-gray-500 truncate">
+                                {{ chat.last_message.text[:30] }}{% if chat.last_message.text|length > 30 %}...{% endif %}
+                            </p>
+                            {% else %}
+                            <p class="text-sm text-gray-500">Нет сообщений</p>
+                            {% endif %}
+                        </div>
+                        {% if chat.unread_count > 0 %}
+                        <span class="ml-2 bg-primary text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">
+                            {{ chat.unread_count }}
+                        </span>
+                        {% endif %}
+                    </a>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="p-8 text-center">
+                    <i data-feather="message-circle" class="h-12 w-12 text-gray-400 mx-auto"></i>
+                    <h3 class="mt-4 text-lg font-medium text-gray-900">Нет сообщений</h3>
+                    <p class="mt-2 text-gray-600">
+                        Начните общение с партнерами по обучению на странице знакомств
+                    </p>
+                    <a href="{{ url_for('matches') }}" class="mt-4 inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-primary hover:bg-primary-600">
+                        Найти партнеров
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Область чата -->
+            <div class="lg:col-span-3 flex items-center justify-center bg-gray-50">
+                <div class="text-center">
+                    <i data-feather="message-circle" class="h-16 w-16 text-gray-400 mx-auto"></i>
+                    <h3 class="mt-4 text-lg font-medium text-gray-900">Выберите чат</h3>
+                    <p class="mt-2 text-gray-600">
+                        Выберите чат из списка слева чтобы начать общение
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Инициализация Vanta.js для фона
+        VANTA.GLOBE({
+            el: "#vanta-bg",
+            mouseControls: true,
+            touchControls: true,
+            gyroControls: false,
+            minHeight: 200.00,
+            minWidth: 200.00,
+            scale: 1.00,
+            scaleMobile: 1.00,
+            color: 0x6366f1,
+            backgroundColor: 0xf1f5f9
+        });
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+
+{% block title %}SkillSwap - Email подтвержден{% endblock %}
+
+{% block content %}
+<div class="min-h-screen flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-md w-full text-center">
+        <div class="mx-auto h-16 w-16 bg-green-100 rounded-full flex items-center justify-center">
+            <i data-feather="check" class="h-8 w-8 text-green-600"></i>
+        </div>
+        <h2 class="mt-6 text-3xl font-extrabold text-gray-900">
+            Email подтвержден!
+        </h2>
+        <p class="mt-4 text-lg text-gray-600">
+            Ваш email адрес успешно подтвержден. Теперь вы можете пользоваться всеми функциями SkillSwap.
+        </p>
+        <div class="mt-8">
+            <a href="{{ url_for('profile') }}" class="inline-flex items-center px-6 py-3 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-primary hover:bg-primary-600">
+                Перейти в профиль
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

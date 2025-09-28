@@ -1,0 +1,397 @@
+{% extends "base.html" %}
+
+{% block title %}SkillSwap - Чат с {{ other_user.username }}{% endblock %}
+
+{% block content %}
+<div class="max-w-6xl mx-auto py-8 px-4 sm:px-6 lg:px-8">
+    <div class="bg-white rounded-xl shadow-lg overflow-hidden">
+        <!-- Заголовок чата -->
+        <div class="bg-gradient-to-r from-primary to-purple-600 p-6 text-white">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center">
+                    <a href="{{ url_for('messages') }}" class="mr-4 text-primary-100 hover:text-white">
+                        <i data-feather="arrow-left" class="h-5 w-5"></i>
+                    </a>
+                    <img class="h-12 w-12 rounded-full border-2 border-white/50" src="{{ other_user.avatar }}" alt="{{ other_user.username }}">
+                    <div class="ml-4">
+                        <h1 class="text-xl font-bold">{{ other_user.username }}</h1>
+                        <p class="text-primary-100 text-sm">
+                            {% if other_user.skills_offer %}
+                            Может научить: {{ other_user.skills_offer|join(', ') }}
+                            {% endif %}
+                        </p>
+                    </div>
+                </div>
+                <div class="flex space-x-2">
+                    {% if other_user.is_blocked %}
+                    <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-red-100 text-red-800">
+                        <i data-feather="slash" class="h-3 w-3 mr-1"></i>
+                        Заблокирован
+                    </span>
+                    {% endif %}
+                    <button onclick="showUserInfo()" class="p-2 rounded-lg hover:bg-white/10 transition-colors" title="Информация о пользователе">
+                        <i data-feather="info" class="h-5 w-5"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Область сообщений -->
+        <div class="h-96 overflow-y-auto p-6 bg-gray-50" id="chatMessages">
+            {% if chat_messages %}
+                {% for message in chat_messages %}
+                <div class="mb-4 {% if message.sender_email == user.email %}text-right{% endif %}" id="message-{{ message.id }}">
+                    <div class="{% if message.sender_email == user.email %}bg-primary text-white{% else %}bg-white text-gray-800{% endif %} rounded-2xl px-4 py-2 max-w-xs lg:max-w-md inline-block shadow-sm relative group">
+                        {{ message.text }}
+
+                        <!-- Кнопка жалобы для чужих сообщений -->
+                        {% if message.sender_email != user.email %}
+                        <button onclick="reportMessage('{{ message.id }}')"
+                                class="absolute -top-2 -right-2 opacity-0 group-hover:opacity-100 bg-red-500 hover:bg-red-600 text-white p-1 rounded-full transition-opacity"
+                                title="Пожаловаться на сообщение">
+                            <i data-feather="flag" class="h-3 w-3"></i>
+                        </button>
+                        {% endif %}
+                    </div>
+                    <div class="text-xs text-gray-500 mt-1 flex items-center {% if message.sender_email == user.email %}justify-end{% endif %}">
+                        {{ message.timestamp[:16] }}
+                        {% if message.moderated == False %}
+                        <span class="ml-2 inline-flex items-center px-1 py-0.5 rounded text-xs font-medium bg-yellow-100 text-yellow-800">
+                            <i data-feather="clock" class="h-3 w-3 mr-0.5"></i>
+                            На модерации
+                        </span>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+            <div class="text-center py-12">
+                <i data-feather="message-circle" class="h-12 w-12 text-gray-400 mx-auto"></i>
+                <h3 class="mt-4 text-lg font-medium text-gray-900">Начните общение</h3>
+                <p class="mt-2 text-gray-600">
+                    Напишите первое сообщение вашему партнеру по обучению
+                </p>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Форма отправки сообщения -->
+        <div class="border-t border-gray-200 p-4">
+            <form id="messageForm" class="flex space-x-4">
+                <input type="text"
+                       id="messageInput"
+                       placeholder="Введите сообщение..."
+                       class="flex-1 border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
+                       {% if other_user.is_blocked %}disabled placeholder="Пользователь заблокирован"{% endif %}
+                       required>
+                <button type="submit"
+                        class="bg-primary hover:bg-primary-600 text-white px-6 py-2 rounded-lg font-medium transition-colors flex items-center disabled:bg-gray-400 disabled:cursor-not-allowed"
+                        {% if other_user.is_blocked %}disabled{% endif %}>
+                    <i data-feather="send" class="h-4 w-4 mr-2"></i>
+                    Отправить
+                </button>
+            </form>
+            {% if other_user.is_blocked %}
+            <p class="text-sm text-red-600 mt-2">
+                <i data-feather="alert-circle" class="h-4 w-4 inline mr-1"></i>
+                Нельзя отправить сообщение заблокированному пользователю
+            </p>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Информация о партнере -->
+    <div class="mt-8 bg-white rounded-xl shadow-lg p-6" id="userInfo">
+        <div class="flex justify-between items-start mb-4">
+            <h2 class="text-lg font-bold text-gray-900">Информация о партнере</h2>
+            <button onclick="hideUserInfo()" class="text-gray-400 hover:text-gray-600">
+                <i data-feather="x" class="h-5 w-5"></i>
+            </button>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div>
+                <h3 class="font-medium text-gray-900 mb-2">Может научить:</h3>
+                <div class="flex flex-wrap gap-2">
+                    {% for skill in other_user.skills_offer %}
+                    <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-primary/10 text-primary">
+                        {{ skill }}
+                    </span>
+                    {% else %}
+                    <span class="text-gray-500">Нет указанных навыков</span>
+                    {% endfor %}
+                </div>
+            </div>
+            <div>
+                <h3 class="font-medium text-gray-900 mb-2">Хочет научиться:</h3>
+                <div class="flex flex-wrap gap-2">
+                    {% for skill in other_user.skills_learn %}
+                    <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-secondary/10 text-secondary">
+                        {{ skill }}
+                    </span>
+                    {% else %}
+                    <span class="text-gray-500">Нет указанных навыков</span>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        {% if other_user.bio %}
+        <div class="mt-4">
+            <h3 class="font-medium text-gray-900 mb-2">О себе:</h3>
+            <p class="text-gray-600">{{ other_user.bio }}</p>
+        </div>
+        {% endif %}
+
+        <!-- Кнопки действий -->
+        <div class="mt-6 flex space-x-3">
+            {% if user.role == 'admin' and not other_user.is_blocked %}
+            <button onclick="blockUser('{{ other_user.email }}')" class="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg text-sm font-medium">
+                Заблокировать пользователя
+            </button>
+            {% endif %}
+            {% if user.role == 'admin' and other_user.is_blocked %}
+            <button onclick="unblockUser('{{ other_user.email }}')" class="bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-lg text-sm font-medium">
+                Разблокировать пользователя
+            </button>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const messageForm = document.getElementById('messageForm');
+        const messageInput = document.getElementById('messageInput');
+        const chatMessages = document.getElementById('chatMessages');
+        const userInfo = document.getElementById('userInfo');
+        const chatId = '{{ chat_id }}';
+
+        // Скрываем информацию о пользователе по умолчанию
+        userInfo.classList.add('hidden');
+
+        // Прокрутка вниз при загрузке
+        scrollToBottom();
+
+        // Инициализация feather icons
+        feather.replace();
+
+        // Отправка сообщения
+        messageForm.addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const messageText = messageInput.value.trim();
+            if (!messageText) return;
+
+            try {
+                const response = await fetch('/api/send_message', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        receiver_email: '{{ other_user.email }}',
+                        message: messageText
+                    })
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    messageInput.value = '';
+                    // Обновляем сообщения
+                    await loadMessages();
+                } else {
+                    alert('Ошибка отправки сообщения: ' + result.message);
+                }
+            } catch (error) {
+                console.error('Ошибка:', error);
+                alert('Произошла ошибка при отправке сообщения');
+            }
+        });
+
+        // Загрузка сообщений
+        async function loadMessages() {
+            try {
+                const response = await fetch(`/api/get_messages/${chatId}`);
+                const result = await response.json();
+
+                if (result.success) {
+                    updateMessages(result.messages);
+                }
+            } catch (error) {
+                console.error('Ошибка загрузки сообщений:', error);
+            }
+        }
+
+        // Обновление отображения сообщений
+        function updateMessages(messages) {
+            chatMessages.innerHTML = '';
+
+            if (messages.length === 0) {
+                chatMessages.innerHTML = `
+                    <div class="text-center py-12">
+                        <i data-feather="message-circle" class="h-12 w-12 text-gray-400 mx-auto"></i>
+                        <h3 class="mt-4 text-lg font-medium text-gray-900">Начните общение</h3>
+                        <p class="mt-2 text-gray-600">Напишите первое сообщение вашему партнеру по обучению</p>
+                    </div>
+                `;
+                feather.replace();
+                return;
+            }
+
+            messages.forEach(message => {
+                const isOwnMessage = message.sender_email === '{{ user.email }}';
+                const messageDiv = document.createElement('div');
+                messageDiv.className = `mb-4 ${isOwnMessage ? 'text-right' : ''}`;
+                messageDiv.id = `message-${message.id}`;
+
+                const timestamp = new Date(message.timestamp).toLocaleTimeString('ru-RU', {
+                    hour: '2-digit',
+                    minute: '2-digit'
+                });
+
+                const reportButton = !isOwnMessage ? `
+                    <button onclick="reportMessage('${message.id}')"
+                            class="absolute -top-2 -right-2 opacity-0 group-hover:opacity-100 bg-red-500 hover:bg-red-600 text-white p-1 rounded-full transition-opacity"
+                            title="Пожаловаться на сообщение">
+                        <i data-feather="flag" class="h-3 w-3"></i>
+                    </button>
+                ` : '';
+
+                const moderationBadge = message.moderated === false ? `
+                    <span class="ml-2 inline-flex items-center px-1 py-0.5 rounded text-xs font-medium bg-yellow-100 text-yellow-800">
+                        <i data-feather="clock" class="h-3 w-3 mr-0.5"></i>
+                        На модерации
+                    </span>
+                ` : '';
+
+                messageDiv.innerHTML = `
+                    <div class="${isOwnMessage ? 'bg-primary text-white' : 'bg-white text-gray-800'} rounded-2xl px-4 py-2 max-w-xs lg:max-w-md inline-block shadow-sm relative group">
+                        ${message.text}
+                        ${reportButton}
+                    </div>
+                    <div class="text-xs text-gray-500 mt-1 flex items-center ${isOwnMessage ? 'justify-end' : ''}">
+                        ${timestamp}
+                        ${moderationBadge}
+                    </div>
+                `;
+
+                chatMessages.appendChild(messageDiv);
+            });
+
+            scrollToBottom();
+            feather.replace();
+        }
+
+        // Прокрутка вниз
+        function scrollToBottom() {
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        // Автообновление сообщений каждые 5 секунд
+        setInterval(loadMessages, 5000);
+
+        // Инициализация Vanta.js для фона
+        if (typeof VANTA !== 'undefined') {
+            VANTA.GLOBE({
+                el: "#vanta-bg",
+                mouseControls: true,
+                touchControls: true,
+                gyroControls: false,
+                minHeight: 200.00,
+                minWidth: 200.00,
+                scale: 1.00,
+                scaleMobile: 1.00,
+                color: 0x6366f1,
+                backgroundColor: 0xf1f5f9
+            });
+        }
+    });
+
+    // Функции для показа/скрытия информации о пользователе
+    function showUserInfo() {
+        document.getElementById('userInfo').classList.remove('hidden');
+    }
+
+    function hideUserInfo() {
+        document.getElementById('userInfo').classList.add('hidden');
+    }
+
+    // Функция для жалобы на сообщение
+    async function reportMessage(messageId) {
+        const reason = prompt('Укажите причину жалобы на это сообщение:');
+        if (!reason) return;
+
+        try {
+            const response = await fetch('/api/report_message', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    message_id: messageId,
+                    reason: reason
+                })
+            });
+
+            const result = await response.json();
+
+            if (result.success) {
+                alert('Жалоба отправлена администраторам. Спасибо!');
+            } else {
+                alert('Ошибка отправки жалобы: ' + result.message);
+            }
+        } catch (error) {
+            console.error('Ошибка:', error);
+            alert('Произошла ошибка при отправке жалобы');
+        }
+    }
+
+    // Функции блокировки/разблокировки (для админов)
+    async function blockUser(email) {
+        const reason = prompt('Причина блокировки пользователя:');
+        if (reason === null) return;
+
+        try {
+            const response = await fetch('/api/admin/block_user', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({email, reason})
+            });
+
+            const result = await response.json();
+            alert(result.message);
+            if (result.success) {
+                location.reload();
+            }
+        } catch (error) {
+            console.error('Ошибка:', error);
+            alert('Произошла ошибка');
+        }
+    }
+
+    async function unblockUser(email) {
+        try {
+            const response = await fetch('/api/admin/unblock_user', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({email})
+            });
+
+            const result = await response.json();
+            alert(result.message);
+            if (result.success) {
+                location.reload();
+            }
+        } catch (error) {
+            console.error('Ошибка:', error);
+            alert('Произошла ошибка');
+        }
+    }
+</script>
+{% endblock %}
